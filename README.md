@@ -10,7 +10,7 @@
 | **העבודה (GitHub Pages)** | https://zakyshemesh-sketch.github.io/task-03 |
 | **Repo** | https://github.com/zakyshemesh-sketch/task-03 |
 | **סקיצה בחלל** | [media/photos](media/photos) |
-| **סרטון גיבוי (עד 30 שניות)** | [media/video](media/video) |
+| **סרטון גיבוי (30 שניות)** | [installation.mp4](media/video/installation.mp4) · [receipts.mp4](media/video/receipts.mp4) (הסליל מקרוב) |
 | **יומן תהליך** | [למטה](#יומן-תהליך) |
 | **הצד הנסתר** | [למטה](#הצד-הנסתר) |
 
