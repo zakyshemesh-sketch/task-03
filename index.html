@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>קבלה · הקרנה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="js/vendor/qrcode.js"></script>
+<style>
+  /* VOICE: grave, quiet, precise. IDEA: a rain of redacted text, Rain Room for words.
+     PICTURE: the whole screen is the rain; one red fragment stops and is pulled into the printer.
+     COLOUR: near-black, ash gray, one red. TYPE: IBM Plex Mono for data, Heebo for Hebrew labels.
+     LAYOUT: full-bleed stage, counters in the corners, printer slot bottom center. */
+  html, body { margin:0; height:100%; background:#0a0a0b; color:#ddd; overflow:hidden; font-family:Heebo, system-ui, sans-serif; }
+  #wrap { position:fixed; inset:0; display:flex; }
+  #stage { position:relative; flex:1; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  #paper { width:330px; background:#0f0f10; overflow:hidden; display:none; flex-direction:column; align-items:center; gap:16px; padding:22px 0; border-inline-start:1px solid #1c1c1e; }
+  #paper .head { font-size:12px; color:#555; letter-spacing:.04em; align-self:stretch; text-align:center; padding-bottom:4px; }
+  body.paper #paper { display:flex; }
+  #start { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:#0a0a0b; z-index:2; }
+  #start h1 { font-weight:300; font-size:64px; letter-spacing:.35em; margin:0 0 6px; color:#eee; }
+  #start .tag { font-family:"IBM Plex Mono", monospace; font-size:13px; color:#666; margin-bottom:24px; }
+  #start button { font:inherit; font-size:17px; padding:14px 30px; background:#eee; color:#111; border:0; cursor:pointer; min-width:280px; }
+  #start button.alt { background:transparent; color:#bbb; border:1px solid #333; font-size:15px; }
+  #start button:focus-visible { outline:2px solid #ff4b3e; outline-offset:3px; }
+  #start p { color:#555; font-size:12px; max-width:440px; text-align:center; line-height:1.7; margin-top:18px; }
+  #start .printer { margin-top:22px; border-top:1px solid #222; padding-top:16px; text-align:center; }
+  #start .ptitle { font-size:13px; color:#777; margin-bottom:10px; }
+  #start .prow { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  #start button.small { min-width:0; font-size:14px; padding:10px 16px; }
+  #start .pstatus { font:12px "IBM Plex Mono", monospace; color:#888; margin-top:10px; min-height:16px; }
+  #pdot { position:absolute; bottom:10px; right:14px; font:11px "IBM Plex Mono", monospace; color:#3a3a3a; }
+  #status { position:absolute; bottom:10px; left:14px; font:11px "IBM Plex Mono", monospace; color:#3a3a3a; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="status"></div>
+    <div id="pdot"></div>
+    <div id="start">
+      <h1>קבלה</h1>
+      <div class="tag" dir="ltr">RECEIPT · LIVE DATA · BLUESKY + MASTODON</div>
+      <button id="goLive">התחל: דאטה חי + ארכיון</button>
+      <button id="goDemo" class="alt">הדגמה: ארכיון בלבד (בלי אינטרנט)</button>
+      <div class="printer">
+        <div class="ptitle">מדפסת (לא חובה)</div>
+        <div class="prow">
+          <button id="pNet" class="alt small">חבר מדפסת (רשת)</button>
+          <button id="pUsb" class="alt small">חבר מדפסת (USB)</button>
+          <button id="pTest" class="alt small">הדפס קבלת בדיקה</button>
+        </div>
+        <div id="pStatus" class="pstatus">לא מחוברת</div>
+      </div>
+      <p>המסך עובר למסך מלא בלחיצה על התחל · F מסך מלא / יציאה · ?fs=0 בלי מסך מלא · ?cut=1 חיתוך אחרי כל קבלה (ברירת מחדל: סליל אחד רציף) · ?paper=1 קבלות על המסך · ?blue=0 בלי שיח כחול · ?demo=1 הדגמה ישירה · ?every=6 שניות בין פוסטים עוינים · ?archive=0 בלי ארכיון</p>
+    </div>
+  </div>
+  <div id="paper"><div class="head">קבלות שהודפסו</div></div>
+</div>
+<script type="module" src="js/projection.js"></script>
+</body>
+</html>

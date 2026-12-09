@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>קבלה · עמוד בדיקה</title>
+<script src="js/vendor/qrcode.js"></script>
+<style>
+  :root { --bg:#111; --panel:#1a1a1a; --line:#2a2a2a; --text:#eee; --muted:#888; --paper:#f4f1ea; --ink:#141414; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui, "Segoe UI", Arial, sans-serif; height:100vh; display:grid; grid-template-columns: 340px 1fr; }
+  aside { background:var(--panel); border-inline-end:1px solid var(--line); padding:20px; overflow:auto; }
+  h1 { font-size:20px; margin:0 0 4px; } .sub { color:var(--muted); margin:0 0 18px; font-size:13px; }
+  button, label.file { display:block; width:100%; padding:10px; margin:6px 0; border:1px solid #444; background:#222; color:var(--text); border-radius:6px; font:inherit; cursor:pointer; text-align:center; }
+  button:hover, label.file:hover { background:#2c2c2c; } button.on { background:#7a1a1a; border-color:#a33; }
+  #startBtn { background:#eee; color:#111; font-weight:600; }
+  #status { font-size:13px; color:var(--muted); margin:4px 0 16px; } #status.ok { color:#6c6; }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px; }
+  .stat { background:#141414; border:1px solid var(--line); border-radius:6px; padding:8px 10px; }
+  .stat b { display:block; font-size:22px; font-variant-numeric:tabular-nums; } .stat span { font-size:12px; color:var(--muted); }
+  h2 { font-size:13px; color:var(--muted); font-weight:500; margin:18px 0 6px; letter-spacing:.03em; }
+  ul { list-style:none; padding:0; margin:0; } li { display:flex; align-items:center; gap:8px; padding:3px 0; font-size:14px; }
+  li b { margin-inline-start:auto; font-variant-numeric:tabular-nums; } li i { width:10px; height:10px; border-radius:2px; display:inline-block; }
+  .muted { color:var(--muted); }
+  .ctrl { margin:8px 0; font-size:14px; } .ctrl input[type=range] { width:100%; }
+  .row { display:flex; justify-content:space-between; }
+  #modelStatus { font-size:12px; color:var(--muted); }
+  main { display:flex; justify-content:center; overflow:hidden; padding:30px 0; background:radial-gradient(ellipse at top, #222, #0b0b0b); }
+  #roll { align-items:center; width:min(320px, 90%); overflow:auto; display:flex; flex-direction:column; gap:18px; padding-bottom:40px; }
+  .hint { font-size:12px; color:var(--muted); margin-top:20px; line-height:1.6; }
+</style>
+</head>
+<body>
+<aside>
+  <h1>קבלה</h1>
+  <p class="sub">עמוד בדיקה וכיול · <a href="index.html" style="color:#9cf">למסך ההקרנה</a></p>
+
+  <button id="startBtn">התחבר (דאטה חי)</button>
+  <button id="demoBtn">מצב הדגמה</button>
+  <div id="status">לא מחובר</div>
+
+  <div class="stats">
+    <div class="stat"><b id="rate">0</b><span>פוסטים בשנייה (Bluesky)</span></div>
+    <div class="stat"><b id="seen">0</b><span>פוסטים שנקראו</span></div>
+    <div class="stat"><b id="candidates">0</b><span>עברו סינון מילים</span></div>
+    <div class="stat"><b id="printed">0</b><span>קבלות</span></div>
+  </div>
+
+  <h2>לפי קטגוריה (כל ההתאמות)</h2>
+  <ul id="tiers"></ul>
+
+  <h2>קבלות לפי פלטפורמה</h2>
+  <ul id="platforms"></ul>
+  <div class="ctrl"><label><input id="useMastodon" type="checkbox" checked> למשוך גם מ-Mastodon (כל דקה)</label>
+    <div id="mastoStatus" class="muted" style="font-size:12px"></div></div>
+
+  <h2>קבלות לפי שפה</h2>
+  <ul id="langs"></ul>
+
+  <h2>כיול</h2>
+  <div class="ctrl"><div class="row"><span>סף ניקוד להדפסה</span><b id="thresholdVal">3</b></div>
+    <input id="threshold" type="range" min="1" max="8" step="1" value="3"></div>
+  <div class="ctrl"><div class="row"><span>מינימום מילים</span><b id="minWordsVal">4</b></div>
+    <input id="minWords" type="range" min="1" max="10" step="1" value="4"></div>
+  <div class="ctrl"><label><input id="contested" type="checkbox"> לכלול מונחים שנויים במחלוקת</label></div>
+  <div class="ctrl"><label><input id="useModel" type="checkbox"> מודל רעילות בדפדפן</label>
+    <div id="modelStatus">כבוי</div></div>
+  <div class="ctrl"><div class="row"><span>סף המודל</span><b id="modelThresholdVal">0.7</b></div>
+    <input id="modelThreshold" type="range" min="0.3" max="0.99" step="0.01" value="0.7"></div>
+
+  <h2>גיבוי לכיתה</h2>
+  <button id="recBtn">התחל הקלטה</button>
+  <div class="muted" style="font-size:12px">שורות מוקלטות: <span id="recCount">0</span></div>
+  <button id="dlBtn">הורד backup.json</button>
+  <button id="replayRepo">נגן data/backup.json</button>
+  <label class="file">נגן קובץ גיבוי...<input id="replayFile" type="file" accept=".json" hidden></label>
+
+  <p class="hint">הגיבוי שומר רק את השורה המושחרת: בלי מזהה משתמש ובלי טקסט קריא, כך שאפשר לשמור אותו ב-repo ציבורי.</p>
+</aside>
+<main><div id="roll"></div></main>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
